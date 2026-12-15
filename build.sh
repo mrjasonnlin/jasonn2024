@@ -15,3 +15,7 @@ python manage.py migrate
 
 # echo "Setup complete! Superuser created with username: admin and password: admin11111"
 
+# Create superuser if DJANGO_SUPERUSER_* env vars are set (idempotent)
+if [ -n "$DJANGO_SUPERUSER_USERNAME" ]; then
+  python manage.py createsuperuser --noinput || true
+fi
