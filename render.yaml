@@ -7,7 +7,7 @@ services:
   - type: web
     name: blog
     env: python
-    buildCommand: "./build.sh"
+    buildCommand: "bash build.sh"
     startCommand: "gunicorn jasonn2024.wsgi:application"
     envVars:
       - key: DATABASE_URL
