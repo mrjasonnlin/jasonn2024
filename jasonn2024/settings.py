@@ -82,13 +82,19 @@ WSGI_APPLICATION = 'jasonn2024.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASES = {
-    'default': dj_database_url.config(
-        # Feel free to alter this value to suit your needs.
-        default='postgresql://blog:blog@localhost:5432/blogdb',
-        # default='postgresql://blog:blog@localhost:5433/blogdb4',
-        # conn_max_age=600,
+_database_url = os.environ.get('DATABASE_URL', '')
+# Tolerate a malformed DATABASE_URL with extra text before the scheme
+# (e.g. a database name pasted in front of the connection string).
+_scheme_at = _database_url.find('postgresql://')
+if _scheme_at == -1:
+    _scheme_at = _database_url.find('postgres://')
+if _scheme_at > 0:
+    _database_url = _database_url[_scheme_at:]
 
+DATABASES = {
+    'default': dj_database_url.parse(
+        _database_url or 'postgresql://blog:blog@localhost:5432/blogdb',
+        conn_max_age=600,
     )
 }
 
