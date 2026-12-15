@@ -7,6 +7,8 @@ class User(AbstractUser):
     website = models.URLField(blank=True, null=True)
     address = models.CharField(max_length=128, blank=True, null=True)
     sex = models.CharField(max_length=10, blank=True, null=True)
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name='相片')
+    bio = models.TextField(blank=True, null=True, verbose_name='自我介紹')
 
     def __str__(self):
         return self.fullName + ' (' + self.username + ')'
