@@ -8,7 +8,7 @@ services:
     name: blog
     env: python
     buildCommand: "./build.sh"
-    startCommand: "gunicorn blog.wsgi:application"
+    startCommand: "gunicorn jasonn2024.wsgi:application"
     envVars:
       - key: DATABASE_URL
         fromDatabase:
