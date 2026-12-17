@@ -11,6 +11,13 @@
 <hr>
   <p class="inlineBlock"><a class="btn" href="{% url 'article:articleCreate' %}">新增文章</a></p>
 <hr>
+<p>分類：
+  <a class="btn" href="{% url 'article:article' %}">全部</a>
+  {% for category in categories %}
+  <a class="btn" href="{% url 'article:article' %}?category={{ category.id }}">{{ category.name }}</a>
+  {% endfor %}
+</p>
+<hr>
 {% for article, comments in articles.items %}
   <h3 class="inlineBlock"><a href="{% url 'article:articleRead' article.id %}">{{ article.title }}</a></h3>
   {% if user %}
@@ -19,7 +26,7 @@
       <input class="btn deleteConfirm" type="submit" value="刪除">
     </form>
   {% endif %}
-  <p>發表時間：{{ article.pubDateTime|date:'Y-m-d H:i' }}</p>
+  <p>發表時間：{{ article.pubDateTime|date:'Y-m-d H:i' }}{% if article.category %}　分類：<a href="{% url 'article:article' %}?category={{ article.category.id }}">{{ article.category.name }}</a>{% endif %}</p>
   <div class="articleContent">{{ article.content|linebreaks|truncatechars_html:30 }}</div>
   <p class=like>
     <img id=like src="{% static 'main/img/like.png' %}" alt="Like"> {{ article.likes.count }}
