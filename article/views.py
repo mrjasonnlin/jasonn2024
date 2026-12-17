@@ -4,15 +4,19 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
 from article.forms import ArticleForm
-from article.models import Article, Comment
+from article.models import Article, Category, Comment
 
 
 # from main.views import admin_required
 
 
 def article(request):
-    articles = {article: Comment.objects.filter(article=article) for article in Article.objects.all()}
-    context = {'articles': articles}
+    category_id = request.GET.get('category')
+    qs = Article.objects.all()
+    if category_id:
+        qs = qs.filter(category_id=category_id)
+    articles = {article: Comment.objects.filter(article=article) for article in qs}
+    context = {'articles': articles, 'categories': Category.objects.all(), 'current_category': category_id}
     return render(request, 'article/article.html', context)
 
 
