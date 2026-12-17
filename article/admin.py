@@ -1,5 +1,5 @@
 from django.contrib import admin
-from article.models import Article, Comment
+from article.models import Article, Category, Comment
 
 
 class CommentAdmin(admin.ModelAdmin):
@@ -13,5 +13,11 @@ class CommentAdmin(admin.ModelAdmin):
         model = Comment
 
 
-admin.site.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ['title', 'category', 'pubDateTime']
+    list_filter = ['category']
+
+
+admin.site.register(Category)
+admin.site.register(Article, ArticleAdmin)
 admin.site.register(Comment, CommentAdmin)
