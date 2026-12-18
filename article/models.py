@@ -18,6 +18,7 @@ class Article(models.Model):
     title = models.CharField(max_length=128, unique=True)
     content = models.TextField()
     pubDateTime = models.DateTimeField(auto_now_add=True)
+    image_url = models.CharField(max_length=512, blank=True, verbose_name='圖片網址')
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, blank=True, null=True, related_name='articles', verbose_name='分類')
     likes = models.ManyToManyField(User)
 
