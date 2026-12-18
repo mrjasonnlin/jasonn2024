@@ -1,3 +1,7 @@
+import base64
+from pathlib import Path
+from django.conf import settings
+from django.http import HttpResponse, Http404
 from django.contrib import messages
 from django.db.models.query_utils import Q
 from django.contrib.auth.decorators import login_required
@@ -204,3 +208,10 @@ def commentDelete(request, commentId):
 
     comment.delete()
     return redirect('article:articleRead', articleId=article.id)
+
+
+def photo_serve(request, name):
+    path = Path(settings.BASE_DIR) / 'article' / 'photo_data' / (name + '.b64')
+    if not path.exists():
+        raise Http404
+    return HttpResponse(base64.b64decode(path.read_text()), content_type='image/jpeg')
