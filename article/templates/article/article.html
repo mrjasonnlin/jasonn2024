@@ -27,6 +27,7 @@
     </form>
   {% endif %}
   <p>發表時間：{{ article.pubDateTime|date:'Y-m-d H:i' }}{% if article.category %}　分類：<a href="{% url 'article:article' %}?category={{ article.category.id }}">{{ article.category.name }}</a>{% endif %}</p>
+  {% if article.image_url %}<p><img src="{{ article.image_url }}" alt="{{ article.title }}" style="max-width:100%;border-radius:8px"></p>{% endif %}
   <div class="articleContent">{{ article.content|linebreaks|truncatechars_html:30 }}</div>
   <p class=like>
     <img id=like src="{% static 'main/img/like.png' %}" alt="Like"> {{ article.likes.count }}
