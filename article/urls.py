@@ -4,6 +4,7 @@ from article import views
 
 app_name = 'article'
 urlpatterns = [
+    path('photo/<str:name>.jpg', views.photo_serve, name='photoServe'),
     path('', views.article, name='article'),
     path('articleCreate/', views.articleCreate, name='articleCreate'),
     path('articleRead/<int:articleId>/', views.articleRead, name='articleRead'),
