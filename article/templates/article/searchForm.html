@@ -1,5 +1,7 @@
 <meta charset="utf-8">
-<form class="inlineBlock" action="{% url 'article:articleSearch' %}">
-  <input type="text" name="searchTerm" {% if searchTerm %}value="{{ searchTerm }}"{% endif %}>
-  <input class="btn" type="submit" value="查詢">
+<form class="inlineBlock" method="get" action="{% url 'article:article' %}">
+  {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+  <input type="text" name="q" placeholder="搜尋文章標題或內文" {% if searchTerm %}value="{{ searchTerm }}"{% endif %}>
+  <input class="btn" type="submit" value="搜尋">
+  {% if searchTerm %}<a class="btn" href="{% url 'article:article' %}">清除搜尋</a>{% endif %}
 </form>
