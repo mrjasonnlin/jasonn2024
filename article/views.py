@@ -16,11 +16,14 @@ from article.models import Article, Category, Comment
 
 def article(request):
     category_id = request.GET.get('category')
+    search_term = (request.GET.get('q') or request.GET.get('searchTerm') or '').strip()
     qs = Article.objects.all()
     if category_id:
         qs = qs.filter(category_id=category_id)
+    if search_term:
+        qs = qs.filter(Q(title__icontains=search_term) | Q(content__icontains=search_term))
     articles = {article: Comment.objects.filter(article=article) for article in qs}
-    context = {'articles': articles, 'categories': Category.objects.all(), 'current_category': category_id}
+    context = {'articles': articles, 'categories': Category.objects.all(), 'current_category': category_id, 'searchTerm': search_term}
     return render(request, 'article/article.html', context)
 
 
