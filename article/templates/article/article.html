@@ -14,10 +14,12 @@
 <p>分類：
   <a class="btn" href="{% url 'article:article' %}">全部</a>
   {% for category in categories %}
-  <a class="btn" href="{% url 'article:article' %}?category={{ category.id }}">{{ category.name }}</a>
+  <a class="btn" href="{% url 'article:article' %}?category={{ category.id }}{% if searchTerm %}&q={{ searchTerm|urlencode }}{% endif %}">{{ category.name }}</a>
   {% endfor %}
 </p>
 <hr>
+{% if searchTerm %}<p>搜尋「{{ searchTerm }}」的結果：</p>{% endif %}
+{% if not articles %}<p>找不到符合條件的文章，換個關鍵字試試。</p>{% endif %}
 {% for article, comments in articles.items %}
   <h3 class="inlineBlock"><a href="{% url 'article:articleRead' article.id %}">{{ article.title }}</a></h3>
   {% if user %}
