@@ -29,3 +29,13 @@ class UserForm(forms.ModelForm):
         user.set_password(user.password)
         user.save()
         return user
+
+
+class ProfileForm(forms.ModelForm):
+    fullName = forms.CharField(label='姓名', max_length=128)
+    avatar = forms.ImageField(label='個人照片', required=False)
+    bio = forms.CharField(label='自我介紹', required=False, widget=forms.Textarea(attrs={'rows': 3}))
+
+    class Meta:
+        model = User
+        fields = ['fullName', 'avatar', 'bio']
