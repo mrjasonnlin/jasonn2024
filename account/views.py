@@ -4,7 +4,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
-from account.forms import UserForm
+from account.forms import UserForm, ProfileForm
 
 def register(request):
     template = 'account/register.html'
@@ -58,3 +58,17 @@ def logout(request):
     auth_logout(request)
     messages.success(request, '歡迎再度光臨')
     return redirect('main:main')
+
+
+@login_required
+def profile(request):
+    template = 'account/profile.html'
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, '個人資料已更新')
+            return redirect('account:profile')
+    else:
+        form = ProfileForm(instance=request.user)
+    return render(request, template, {'form': form})
