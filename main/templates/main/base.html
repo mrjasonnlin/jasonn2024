@@ -48,6 +48,7 @@
       <div>
         <h5 class="card-title mb-1">{{ user.fullName|default:user.username }}</h5>
         {% if user.bio %}<p class="card-text">{{ user.bio|linebreaksbr }}</p>{% endif %}
+        <a href="{% url 'account:profile' %}" class="btn btn-sm btn-outline-primary">編輯個人資料</a>
       </div>
     </div>
   </div>
