@@ -12,7 +12,7 @@ def register(request):
         return render(request, template, {'userForm': UserForm()})
 
     # POST
-    userForm = UserForm(request.POST)
+    userForm = UserForm(request.POST, request.FILES)
     if not userForm.is_valid():
         return render(request, template, {'userForm': userForm})
 
