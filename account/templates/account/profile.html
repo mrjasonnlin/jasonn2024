@@ -1,0 +1,12 @@
+{% extends "main/base.html" %}
+{% block heading %}編輯個人資料{% endblock %}
+{% block content %}
+<br>
+{% if user.avatar_url %}<p><img src="{{ user.avatar_url }}" alt="個人照片" style="max-width:160px;border-radius:8px"></p>
+{% elif user.avatar %}<p><img src="{{ user.avatar.url }}" alt="個人照片" style="max-width:160px;border-radius:8px"></p>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{% url 'account:profile' %}">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input class="btn" type="submit" value="儲存">
+</form>
+{% endblock %}
