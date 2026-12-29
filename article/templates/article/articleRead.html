@@ -17,11 +17,21 @@
     <a href="{% url 'article:articleLike' article.id %}">讚</a>
   {% endif %}
 </p>
+<h4>留言區（{{ comments|length }} 則）</h4>
+{% if not comments %}
+  <p>目前還沒有留言。</p>
+{% endif %}
 {% for comment in comments %}
   <div class="commentDiv">
     <span class="commentAuthor">{{ comment.user.fullName }}</span>
     {% if comment.user != user %}
       <span class="comment">{{ comment.content }}</span>
+      {% if user.is_staff %}
+      <form class="inlineBlock" method="post" action="{% url 'article:commentDelete' comment.id %}">
+        {% csrf_token %}
+        <input class="btn deleteConfirm" type="submit" value="刪除">
+      </form>
+      {% endif %}
     {% else %}
       <form class="inlineBlock" method="post" action="{% url 'article:commentUpdate' comment.id %}">
         {% csrf_token %}
@@ -41,10 +51,12 @@
   <br>
   <form method="post" action="{% url 'article:commentCreate' article.id %}">
     {% csrf_token %}
-    <input type="text" name="comment"  placeholder="留言 ...">
-    <input class="btn" type="submit" value="送出">
+    <input type="text" name="comment" maxlength="128" required placeholder="留言 ...（最多 128 字）">
+    <input class="btn" type="submit" value="送出留言">
   </form>
   <br><br>
+{% else %}
+  <p>登入後才能留言。<a href="{% url 'account:login' %}?next={% url 'article:articleRead' article.id %}">前往登入</a>，還沒有帳號可先<a href="{% url 'account:register' %}">註冊</a>。</p>
 {% endif %}
 
 {% endblock %}

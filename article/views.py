@@ -1,5 +1,7 @@
 import base64
+from datetime import timedelta
 from pathlib import Path
+from django.utils import timezone
 from django.conf import settings
 from django.http import HttpResponse, Http404
 from django.contrib import messages
@@ -151,14 +153,31 @@ def commentCreate(request, articleId):
         return articleRead(request, articleId)
 
     # POST
-    comment = request.POST.get('comment')
-    if comment:
-        comment = comment.strip()
+    comment = (request.POST.get('comment') or '').strip()
+    article = get_object_or_404(Article, id=articleId)
     if not comment:
+        messages.error(request, '留言不能空白')
+        return redirect('article:articleRead', articleId=articleId)
+    if len(comment) > 128:
+        messages.error(request, '留言太長，最多 128 字')
         return redirect('article:articleRead', articleId=articleId)
 
-    article = get_object_or_404(Article, id=articleId)
+    # 基本防灌水：同一帳號 30 秒內只能留言一次，
+    # 5 分鐘內不能重複送出相同內容。
+    now = timezone.now()
+    recent = Comment.objects.filter(user=request.user, pubDateTime__gte=now - timedelta(seconds=30))
+    if recent.exists():
+        messages.error(request, '留言太頻繁，請等 30 秒再試')
+        return redirect('article:articleRead', articleId=articleId)
+    duplicate = Comment.objects.filter(
+        user=request.user, article=article, content=comment,
+        pubDateTime__gte=now - timedelta(minutes=5))
+    if duplicate.exists():
+        messages.error(request, '這則留言剛送出過，請勿重複留言')
+        return redirect('article:articleRead', articleId=articleId)
+
     Comment.objects.create(article=article, user=request.user, content=comment)
+    messages.success(request, '留言已送出')
     return redirect('article:articleRead', articleId=articleId)
 
 
@@ -204,12 +223,13 @@ def commentDelete(request, commentId):
     if request.method == 'GET':
         return articleRead(request, article.id)
 
-    # POST
-    if comment.user != request.user:
+    # POST（留言者本人或管理員可刪除；後台 /admin/ 也能管理留言）
+    if comment.user != request.user and not request.user.is_staff:
         messages.error(request, '無刪除權限')
         return redirect('article:articleRead', articleId=article.id)
 
     comment.delete()
+    messages.success(request, '留言已刪除')
     return redirect('article:articleRead', articleId=article.id)
 
 

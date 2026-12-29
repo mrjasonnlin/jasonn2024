@@ -3,10 +3,10 @@ from article.models import Article, Category, Comment
 
 
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ['article', 'content', 'pubDateTime']
+    list_display = ['article', 'user', 'content', 'pubDateTime']
     list_display_links = ['article']
-    list_filter = ['article', 'content']
-    search_fields = ['content']
+    list_filter = ['article', 'pubDateTime']
+    search_fields = ['content', 'user__fullName', 'user__username']
     list_editable = ['content']
 
     class Meta:
